@@ -155,8 +155,8 @@ in
       SupplementaryGroups = [ "render" "video" ];
       CacheDirectory = lib.mkDefault "llama-swap";
 
-      PrivateDevices = false;
-      DevicePolicy = "closed";
+      PrivateDevices = lib.mkForce false;
+      DevicePolicy = lib.mkForce "closed";
       DeviceAllow = [ "char-drm rw" ];
 
       ProtectSystem = "strict";
@@ -180,7 +180,7 @@ in
       RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
       IPAddressDeny = "any";
       IPAddressAllow = "localhost";
-      MemoryDenyWriteExecute = false;
+      MemoryDenyWriteExecute = lib.mkForce false;
     };
   };
 }
