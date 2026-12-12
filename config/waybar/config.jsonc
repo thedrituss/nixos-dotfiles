@@ -1,93 +1,134 @@
 //-*- mode: jsonc -*-
 {
-    "layer": "top", 
-    "position": "top", 
-    "height": 30, 
-    "spacing": 4, 
+    "layer": "top",
+    "position": "top",
+    "height": 30,
+    "spacing": 2,
 
-    // Choose the order of the modules
     "modules-left": [
         "ext/workspaces",
-        "custom/sep",
-        "ext/window",
-        "custom/sep"
+        "ext/window"
     ],
     "modules-center": [
+        "clock"
     ],
-
     "modules-right": [
-        "custom/sep",
+        "pulseaudio",
+        "backlight",
         "network",
-        "custom/sep",
         "cpu",
-        "custom/sep",
-	"temperature",
-	"custom/sep",
+        "temperature",
         "memory",
-        "custom/sep",
         "disk",
-        "custom/sep",
-	"battery",
-	"custom/sep",
-        "clock",
-        "custom/sep",
+        "battery",
         "tray"
     ],
 
-    // Modules configuration
     "ext/workspaces": {
         "disable-scroll": true,
-        "all-outputs": true,
+        "all-outputs": false,
         "warp-on-scroll": false,
         "format": "{name}",
+        "on-click": "activate",
         "persistent-workspaces": {
-            "*" : 9
+            "*": 9
         }
     },
-    "ext/window" : {
-        "max-length": 40,
-        "seperate-outputs": false
+
+    "ext/window": {
+        "format": "{title}",
+        "max-length": 45,
+        "separate-outputs": true
     },
-    "tray": {
-        // "icon-size": 21,
-        "spacing": 10
-        // "icons": {
-        //   "blueman": "bluetooth",
-        // }
-    },
+
     "clock": {
-        "format-alt": "{:%Y-%m-%d}"
+        "format": "󰥔 {:%H:%M}",
+        "format-alt": "󰃭 {:%a %d %b · %H:%M}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "right",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#7aa2f7'><b>{}</b></span>",
+                "days": "<span color='#a9b1d6'>{}</span>",
+                "weeks": "<span color='#444b6a'>W{}</span>",
+                "weekdays": "<span color='#e0af68'><b>{}</b></span>",
+                "today": "<span color='#f7768e'><b><u>{}</u></b></span>"
+            }
+        }
     },
-    "cpu": {
-        "format": "CPU: {usage}%",
+
+    "pulseaudio": {
+        "scroll-step": 5,
+        "format": "{icon} {volume}%",
+        "format-muted": "󰖁 Mute",
+        "format-icons": {
+            "headphone": "󰋋",
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "tooltip-format": "{desc} ({volume}%)"
+    },
+
+    "backlight": {
+        "scroll-step": 5,
+        "format": "{icon} {percent}%",
+        "format-icons": ["󰃞", "󰃟", "󰃠"],
         "tooltip": false
     },
-    "memory": {
-        "format": "Mem: {used}GiB"
+
+    "network": {
+        "interval": 5,
+        "format-wifi": "󰖩 {essid}",
+        "format-ethernet": "󰈀 Red",
+        "format-disconnected": "󰖪 Sin red",
+        "max-length": 16,
+        "tooltip-format": "{ifname}: {ipaddr}/{cidr}\nSeñal: {signalStrength}%"
     },
+
+    "cpu": {
+        "interval": 3,
+        "format": " {usage}%",
+        "tooltip": true
+    },
+
+    "temperature": {
+        "interval": 3,
+        "critical-threshold": 80,
+        "format": " {temperatureC}°C",
+        "format-critical": " {temperatureC}°C",
+        "tooltip": false
+    },
+
+    "memory": {
+        "interval": 5,
+        "format": " {used:0.1f}G",
+        "tooltip-format": "{used:0.1f} GiB / {total:0.1f} GiB ({percentage}%)"
+    },
+
     "disk": {
         "interval": 60,
         "path": "/",
-        "format": "Disk: {free}"
+        "format": "󰋊 {free}",
+        "tooltip-format": "Libre: {free} de {total} ({percentage_free}%)"
     },
+
     "battery": {
         "states": {
             "good": 95,
             "warning": 30,
             "critical": 15
         },
-        "format": "Bat: {capacity}% {icon} {time}",
-        "format-plugged": "{capacity}% ",
-        "format-alt": "Bat {capacity}%",
-        "format-time": "{H}:{M}",
-        "format-icons": ["", "", "", "", ""]
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": " {capacity}%",
+        "format-alt": "{icon} {capacity}% ({time})",
+        "format-time": "{H}h {M}m",
+        "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
     },
-    "network": {
-        "format": "Online",
-        "format-disconnected": "Disconnected ⚠"
-    },
-    "custom/sep": {
-        "format" : "|",
-        "interval" : 0
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8
     }
 }

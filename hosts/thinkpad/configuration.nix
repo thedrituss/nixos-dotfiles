@@ -9,6 +9,7 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    ../../local-ai.nix
   ];
 
   boot.loader.systemd-boot = {
@@ -25,14 +26,27 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.initrd.kernelModules = [ "amdgpu" ];
 
-
-  #boot.kernelParams = [ "r8169.aspm=0" ];
+  # Evita problemas de ahorro de energía PCIe en la tarjeta Ethernet Realtek
+  boot.kernelParams = [ "r8169.aspm=0" ];
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  networking.hostName = "thinkpad";
-  networking.wireless.enable = true;
+  # =========================================================================
+  # HARDWARE Y GRÁFICOS (ThinkPad E14 Gen 6 AMD - Ryzen 5 7535HS / Radeon 660M)
+  # =========================================================================
+  hardware.enableRedistributableFirmware = true;
+  hardware.cpu.amd.updateMicrocode = true;
 
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+  };
+
+  # Actualizaciones oficiales de BIOS/UEFI de Lenovo (fwupdmgr)
+  services.fwupd.enable = true;
+
+  networking.hostName = "thinkpad";
+  # networking.wireless.enable = true; # Desactivado para evitar conflicto con NetworkManager
   networking.networkmanager.enable = true;
 
   time.timeZone = "Europe/Madrid";
@@ -92,6 +106,8 @@
       ];
     };
 
+  programs.steam.enable = true;
+
   # List packages installed in system profile.
   environment.systemPackages = with pkgs; [
     vim
@@ -107,7 +123,11 @@
     wofi
     swayosd
     firefox
+    brave
     neovim
+    rnote
+    xournalpp
+    krita
     nil
     unzip
     wl-clipboard
@@ -131,6 +151,8 @@
     python315
     xwayland-satellite
 
+    podman
+
     jetbrains.clion
     cmake
     gnumake
@@ -138,7 +160,13 @@
     gdb
     ninja
 
+    opentabletdriver
   ];
+
+  # ==============================
+  # OPENTABLET
+  hardware.opentabletdriver.enable = true;
+  # ==============================
 
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
@@ -148,7 +176,7 @@
   security.rtkit.enable = true;
 
   # =========================================================================
-  # OPTIMIZACIÓN DE BATERÍA (TLP para Thinkpad)
+  # OPTIMIZACIÓN DE BATERÍA Y RENDIMIENTO (TLP para ThinkPad E14 Gen 6 AMD)
   # =========================================================================
   services.tlp = {
     enable = true;
@@ -164,11 +192,16 @@
       START_CHARGE_THRESH_BAT0 = 40;
       STOP_CHARGE_THRESH_BAT0 = 80;
 
-      # --- FIX ETHERNET: Evita que TLP corte energía al bus PCIe de la tarjeta de red ---
-      PCIE_ASPM_ON_AC = "performance";
-      PCIE_ASPM_ON_BAT = "performance";
+      # Perfiles ACPI de Lenovo (regulan TDP del Ryzen 5 7535HS y curva del ventilador)
+      PLATFORM_PROFILE_ON_AC = "performance";
+      PLATFORM_PROFILE_ON_BAT = "low-power";
+
+      # --- FIX ETHERNET: Excluye solo el chip Realtek (r8169) sin penalizar GPU/NVMe ---
+      PCIE_ASPM_ON_AC = "default";
+      PCIE_ASPM_ON_BAT = "powersupersave";
       RUNTIME_PM_ON_AC = "on";
-      RUNTIME_PM_ON_BAT = "on";
+      RUNTIME_PM_ON_BAT = "auto";
+      RUNTIME_PM_DRIVER_DENYLIST = "r8169";
     };
   };
 
