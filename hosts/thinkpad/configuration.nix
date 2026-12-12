@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -12,8 +13,15 @@
     ../../local-ai.nix
   ];
 
+  # Endurecimiento de permisos en /boot (random-seed) sin modificar hardware-configuration.nix
+  fileSystems."/boot".options = lib.mkForce [
+    "fmask=0077"
+    "dmask=0077"
+  ];
+
   boot.loader.systemd-boot = {
     enable = true;
+    configurationLimit = 10;
     extraEntries = {
       "freebsd.conf" = ''
         title FreeBSD 15
@@ -24,10 +32,6 @@
   };
 
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.initrd.kernelModules = [ "amdgpu" ];
-
-  # Evita problemas de ahorro de energía PCIe en la tarjeta Ethernet Realtek
-  boot.kernelParams = [ "r8169.aspm=0" ];
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
@@ -85,6 +89,7 @@
       "networkmanager"
       "wheel"
       "video"
+      "render"
       "input"
     ];
     packages = with pkgs; [ ];
@@ -108,12 +113,19 @@
 
   programs.steam.enable = true;
 
+  programs.nh = {
+    enable = true;
+    flake = "/etc/nixos";
+    clean.enable = false;
+  };
+
+  environment.variables.EDITOR = "nvim";
+
   # List packages installed in system profile.
   environment.systemPackages = with pkgs; [
     vim
     wget
     curl
-    foot
     kitty
     direnv
     waybar
@@ -150,8 +162,6 @@
     vis
     python315
     xwayland-satellite
-
-    podman
 
     jetbrains.clion
     cmake
@@ -213,10 +223,19 @@
     };
   };
 
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+
+  nix.settings = {
+    auto-optimise-store = true;
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+  };
 
   system.stateVersion = "26.05";
 }

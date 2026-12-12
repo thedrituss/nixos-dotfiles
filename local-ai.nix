@@ -17,21 +17,20 @@ let
       --jinja \
       --parallel 1 \
       --kv-unified \
-      --batch-size 1024 \
+      --cache-ram 2048 \
+      --poll 0 \
+      --batch-size 2048 \
       --ubatch-size 512 \
-      --threads 6 \
-      --no-webui
+      --threads 6
   '';
 in
 {
   # 1. Kernel TTM/GTT (24 GiB exactos = 24576 MiB / 6291456 páginas de 4 KiB)
   boot.kernelParams = [
-    "amdgpu.gttsize=24576"
     "ttm.pages_limit=6291456"
     "ttm.page_pool_size=6291456"
   ];
   hardware.amdgpu.initrd.enable = true;
-  hardware.graphics.enable = true;
 
   # 2. Optimización de memoria del sistema (tmpfs + zram)
   boot.tmp = {
@@ -44,11 +43,20 @@ in
   };
   boot.kernel.sysctl."vm.vfs_cache_pressure" = 50;
 
-  # 3. Unificar heap Vulkan DEVICE_LOCAL en APU AMD para llama-server
+  # 3. Unificar heap Vulkan DEVICE_LOCAL en APU AMD para herramientas llama.cpp
   environment.etc."drirc".text = ''
     <driconf>
       <device driver="radv">
         <application name="llama-server" executable="llama-server">
+          <option name="radv_enable_unified_heap_on_apu" value="true" />
+        </application>
+        <application name="llama-cli" executable="llama-cli">
+          <option name="radv_enable_unified_heap_on_apu" value="true" />
+        </application>
+        <application name="llama-bench" executable="llama-bench">
+          <option name="radv_enable_unified_heap_on_apu" value="true" />
+        </application>
+        <application name="llama-fit-params" executable="llama-fit-params">
           <option name="radv_enable_unified_heap_on_apu" value="true" />
         </application>
       </device>
@@ -80,6 +88,7 @@ in
     settings = {
       healthCheckTimeout = 120;
       globalTTL = 600;
+      logToStdout = "both";
       models = {
         # Principal diario: Sysadmin CLI + código rápido (KV F16 = ~0.69 GiB a 32K)
         "qwen3.6-fast" = {
@@ -112,6 +121,8 @@ in
               --cache-type-v f16 \
               --reasoning on \
               --reasoning-budget 4096 \
+              --reasoning-budget-message "Resume and conclude now." \
+              --no-reasoning-preserve \
               --temp 1.0 \
               --top-p 0.95 \
               --top-k 20 \
@@ -122,7 +133,7 @@ in
         # Reserva de máximo razonamiento (depuración compleja Nix / C++ / systemd)
         "qwen3.8-deep" = {
           aliases = [ "deep" "debug" "qwen3.8-27b" ];
-          ttl = 300;
+          ttl = 600;
           cmd = ''
             ${vulkanBase} \
               --model ${modelsDir}/Qwen3.8-27B-UD-Q4_K_XL.gguf \
@@ -132,7 +143,9 @@ in
               --cache-type-v q8_0 \
               --reasoning on \
               --reasoning-effort medium \
-              --reasoning-budget 4096 \
+              --reasoning-budget 2048 \
+              --reasoning-budget-message "Resume and conclude now." \
+              --no-reasoning-preserve \
               --temp 1.0 \
               --top-p 0.95 \
               --top-k 20 \
@@ -154,6 +167,7 @@ in
       DynamicUser = lib.mkDefault true;
       SupplementaryGroups = [ "render" "video" ];
       CacheDirectory = lib.mkDefault "llama-swap";
+      OOMScoreAdjust = 200;
 
       PrivateDevices = lib.mkForce false;
       DevicePolicy = lib.mkForce "closed";
@@ -177,7 +191,7 @@ in
       AmbientCapabilities = "";
       UMask = "0077";
 
-      RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
+      RestrictAddressFamilies = lib.mkForce [ "AF_INET" "AF_INET6" "AF_UNIX" ];
       IPAddressDeny = "any";
       IPAddressAllow = "localhost";
       MemoryDenyWriteExecute = lib.mkForce false;

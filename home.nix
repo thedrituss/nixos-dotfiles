@@ -8,12 +8,21 @@
   # =========================================================================
   # BASH (Login manual desde TTY)
   # =========================================================================
+  home.sessionVariables = {
+    EDITOR = "nvim";
+  };
+
   programs.bash = {
     enable = true;
     shellAliases = {
-      drtss = "echo drtss";
       # Alias cómodo para iniciar Niri tecleando solo 'niri' tras el login
       niri = "niri-session";
+      # Alias para stack de IA local (aichat + llama-swap)
+      aisys = "aichat -r sysadmin-nixos";
+      aithink = "aichat -m local:qwen3.6-think -r sysadmin-nixos";
+      aideep = "aichat -m local:qwen3.8-deep -r sysadmin-nixos";
+      ai-ps = "curl -s http://127.0.0.1:8080/running";
+      ai-logs = "journalctl -u llama-swap -n 80 --no-pager";
     };
   };
 
@@ -44,11 +53,10 @@
   # Sustituido Hyprland por Niri (apunta a la carpeta config/niri de tu repo)
   home.file.".config/niri".source = ./config/niri;
   home.file.".config/waybar".source = ./config/waybar;
-  home.file.".config/foot".source = ./config/foot;
 
   # Enlace dinámico a Neovim
   home.file.".config/nvim".source =
-    config.lib.file.mkOutOfStoreSymlink "/home/thedrituss/nixos-files/config/nvim";
+    config.lib.file.mkOutOfStoreSymlink "/etc/nixos/config/nvim";
 
   home.file.".config/vis".source =
     config.lib.file.mkOutOfStoreSymlink "/home/thedrituss/nixos-files/config/vis";
