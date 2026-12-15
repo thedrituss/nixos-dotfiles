@@ -171,6 +171,8 @@
     ninja
 
     opentabletdriver
+
+    easyeffects
   ];
 
   # ==============================
@@ -213,6 +215,12 @@
       RUNTIME_PM_ON_BAT = "auto";
       RUNTIME_PM_DRIVER_DENYLIST = "r8169";
     };
+  };
+
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    pulse.enable = true;
   };
 
   # Configuración de WireGuard
