@@ -1,0 +1,31 @@
+local lexers = vis.lexers
+
+-- Colores base de la interfaz y editor
+lexers.STYLE_DEFAULT = 'fore:#ebdbb2,back:#282828'
+lexers.STYLE_NOTHING = ''
+lexers.STYLE_CURSOR = 'fore:#282828,back:#ebdbb2'
+lexers.STYLE_CURSOR_PRIMARY = 'fore:#282828,back:#fe8019'
+lexers.STYLE_CURSOR_LINE = 'back:#3c3836'
+lexers.STYLE_COLOR_COLUMN = 'back:#3c3836'
+lexers.STYLE_SELECTION = 'back:#504945'
+lexers.STYLE_LINENUMBER = 'fore:#7c6f64,back:#282828'
+lexers.STYLE_LINENUMBER_CURSOR = 'fore:#ebdbb2,back:#3c3836'
+lexers.STYLE_STATUS = 'fore:#ebdbb2,back:#3c3836'
+lexers.STYLE_STATUS_FOCUSED = 'fore:#ebdbb2,back:#504945'
+lexers.STYLE_INFO = 'fore:#83a598,back:#3c3836'
+lexers.STYLE_EOF = 'fore:#504945'
+
+-- Resaltado de sintaxis
+lexers.STYLE_CLASS = 'fore:#fabd2f'
+lexers.STYLE_COMMENT = 'fore:#928374'
+lexers.STYLE_CONSTANT = 'fore:#d3869b'
+lexers.STYLE_DEFINITION = 'fore:#ebdbb2,bold'
+lexers.STYLE_ERROR = 'fore:#fb4934'
+lexers.STYLE_FUNCTION = 'fore:#b8bb26'
+lexers.STYLE_KEYWORD = 'fore:#fb4934'
+lexers.STYLE_NUMBER = 'fore:#d3869b'
+lexers.STYLE_OPERATOR = 'fore:#fe8019'
+lexers.STYLE_REGEX = 'fore:#b8bb26'
+lexers.STYLE_STRING = 'fore:#b8bb26'
+lexers.STYLE_TYPE = 'fore:#fabd2f'
+lexers.STYLE_VARIABLE = 'fore:#ebdbb2'

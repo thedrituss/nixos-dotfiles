@@ -55,7 +55,9 @@ tooltip label {
 }
 
 #workspaces button.active,
-#workspaces button.empty.active {
+#workspaces button.focused,
+#workspaces button.empty.active,
+#workspaces button.empty.focused {
     color: @cyn;
     background-color: @bg2;
     border-bottom: 2px solid @cyn;

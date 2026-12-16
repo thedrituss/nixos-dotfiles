@@ -31,6 +31,8 @@
       ...
     }@inputs:
     {
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+
       nixosConfigurations = {
 
         thinkpad = nixpkgs.lib.nixosSystem {
@@ -42,15 +44,15 @@
             # Módulo de Spicetify para el sistema
             spicetify-nix.nixosModules.default
 
-            ./hosts/thinkpad/configuration.nix
-            
+            ./hosts/thinkpad
+
             home-manager.nixosModules.home-manager
             {
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 extraSpecialArgs = { inherit inputs; };
-                users.thedrituss = import ./home.nix;
+                users.thedrituss = import ./modules/home;
                 backupFileExtension = "backup";
               };
             }

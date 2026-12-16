@@ -6,8 +6,8 @@
     "spacing": 2,
 
     "modules-left": [
-        "ext/workspaces",
-        "ext/window"
+        "niri/workspaces",
+        "niri/window"
     ],
     "modules-center": [
         "clock"
@@ -24,18 +24,12 @@
         "tray"
     ],
 
-    "ext/workspaces": {
-        "disable-scroll": true,
+    "niri/workspaces": {
         "all-outputs": false,
-        "warp-on-scroll": false,
-        "format": "{name}",
-        "on-click": "activate",
-        "persistent-workspaces": {
-            "*": 9
-        }
+        "format": "{value}"
     },
 
-    "ext/window": {
+    "niri/window": {
         "format": "{title}",
         "max-length": 45,
         "separate-outputs": true
@@ -67,7 +61,8 @@
             "headphone": "󰋋",
             "default": ["󰕿", "󰖀", "󰕾"]
         },
-        "tooltip-format": "{desc} ({volume}%)"
+        "tooltip-format": "{desc} ({volume}%)",
+        "on-click": "pavucontrol"
     },
 
     "backlight": {
@@ -83,7 +78,8 @@
         "format-ethernet": "󰈀 Red",
         "format-disconnected": "󰖪 Sin red",
         "max-length": 16,
-        "tooltip-format": "{ifname}: {ipaddr}/{cidr}\nSeñal: {signalStrength}%"
+        "tooltip-format": "{ifname}: {ipaddr}/{cidr}\nSeñal: {signalStrength}%",
+        "on-click": "kitty -e nmtui"
     },
 
     "cpu": {
@@ -94,6 +90,8 @@
 
     "temperature": {
         "interval": 3,
+        "hwmon-name": "k10temp",
+        "input-filename": "temp1_input",
         "critical-threshold": 80,
         "format": " {temperatureC}°C",
         "format-critical": " {temperatureC}°C",

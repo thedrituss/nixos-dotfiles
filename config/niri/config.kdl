@@ -14,10 +14,9 @@ output "HDMI-A-1" {
 // =============================================================================
 // PROGRAMAS AL INICIO
 // =============================================================================
-spawn-at-startup "xwayland-satellite"
 spawn-at-startup "waybar"
 spawn-at-startup "mako"
-spawn-at-startup "/run/current-system/sw/libexec/polkit-gnome-authentication-agent-1"
+spawn-at-startup "swayidle" "-w" "timeout" "300" "swaylock -f" "timeout" "600" "niri msg action power-off-monitors" "resume" "niri msg action power-on-monitors" "before-sleep" "swaylock -f"
 
 // =============================================================================
 // ENTRADA (TECLADO Y TOUCHPAD THINKPAD)
@@ -74,6 +73,7 @@ binds {
     // Básicos y Lanzadores
     Mod+Return { spawn "kitty"; }
     Mod+D { spawn "wofi" "--show" "drun"; }
+    Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn "swaylock" "-f"; }
     Mod+Q { close-window; }
     Mod+Shift+E { quit; }
 
@@ -91,6 +91,8 @@ binds {
     // Mover ventanas/columnas
     Mod+Shift+Left  { move-column-left; }
     Mod+Shift+Right { move-column-right; }
+    Mod+Shift+Up    { move-window-up; }
+    Mod+Shift+Down  { move-window-down; }
     Mod+Shift+H     { move-column-left; }
     Mod+Shift+L     { move-column-right; }
     Mod+Shift+K     { move-window-up; }
