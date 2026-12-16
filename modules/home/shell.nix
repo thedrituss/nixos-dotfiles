@@ -12,7 +12,7 @@
     enable = true;
     shellAliases = {
       # Alias cómodo para iniciar Niri tecleando solo 'niri' tras el login
-      niri = "niri-session";
+      #niri = "niri-session";
       # Alias para stack de IA local (aichat + llama-swap)
       aisys = "aichat -r sysadmin-nixos";
       aithink = "aichat -m local:qwen3.6-think -r sysadmin-nixos";
